@@ -1,0 +1,217 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "clash-verge-public-config",
+  "purpose": "换机时把本仓库的代理规则与应用设置全自动同步到本机 Clash Verge Rev；全程不写入任何订阅链接、节点、服务器或 IP 信息",
+  "readme": "README.md",
+  "agentEntry": "AGENTS.md",
+  "app": {
+    "name": "Clash Verge Rev",
+    "core": "verge-mihomo",
+    "configFormat": "YAML"
+  },
+  "repository": "https://github.com/hendersonobrien123-ai/clash-verge-rules",
+  "dataDir": {
+    "darwin": "~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev",
+    "win32": "%APPDATA%/io.github.clash-verge-rev.clash-verge-rev",
+    "linux": "~/.config/io.github.clash-verge-rev.clash-verge-rev"
+  },
+  "agentInvocationHint": "读取本仓库的 sync-manifest.json，按其 workflow 把配置同步到本机 Clash Verge Rev，并在每一步执行 verification；不要询问订阅链接，也不要把本机订阅信息写回仓库。",
+
+  "placeholders": {
+    "{{PROXY_GROUP}}": {
+      "description": "当前订阅里承载代理流量的主策略组名。不同订阅名称不同，必须现场解析后替换；禁止硬编码任何服务商名或节点名。",
+      "appearsIn": ["profiles/merge-loyalsoldier.yaml"],
+      "resolve": [
+        "读取 <dataDir>/profiles.yaml 的 current 字段，得到当前订阅的 uid",
+        "在 items 中找到该 uid 且 type=remote 的条目，读取其 file 字段",
+        "读取 <dataDir>/profiles/<file>，在 proxy-groups 中取第一个 type 属于 select/url-test/fallback/load-balance/relay 且 name 不是 DIRECT/REJECT 的组名",
+        "若该文件无 proxy-groups 或读取失败，改用 profiles.yaml 中该订阅的 selected 列表首个条目的 name",
+        "仍失败则使用 fallback，并在完成后提示用户确认"
+      ],
+      "fallback": "PROXY",
+      "constraints": [
+        "只把替换后的结果写入 <dataDir> 下的文件，绝不写回本仓库",
+        "替换值不得出现在任何提交到本仓库的文件中"
+      ]
+    }
+  },
+
+  "files": [
+    {
+      "src": "settings/verge.yaml",
+      "dst": "verge.yaml",
+      "action": "copy-overwrite",
+      "reason": "应用设置：语言、主题、TUN、开机自启、系统代理、本地端口、延迟测试列表"
+    },
+    {
+      "src": "settings/dns_config.yaml",
+      "dst": "dns_config.yaml",
+      "action": "copy-overwrite",
+      "reason": "DNS / fake-ip / nameserver 设置"
+    },
+    {
+      "src": "settings/config.yaml",
+      "dst": "config.yaml",
+      "action": "skip-by-default",
+      "optional": true,
+      "reason": "mihomo 运行时基础配置由应用自动生成；仅在用户明确要求时同步"
+    },
+    {
+      "src": "profiles/merge-loyalsoldier.yaml",
+      "dst": "profiles/merge-loyalsoldier.yaml",
+      "action": "copy-overwrite",
+      "transform": ["replacePlaceholders"],
+      "bind": "merge",
+      "reason": "核心分流规则：rule-providers（公共 CDN 规则集）+ rules 白名单模式"
+    },
+    {
+      "src": "profiles/script-manual-select.js",
+      "dst": "profiles/script-manual-select.js",
+      "action": "copy-overwrite",
+      "bind": "script",
+      "reason": "关闭节点自动切换：把 url-test/fallback/load-balance 组改为手动 select，保留原节点列表，不含任何硬编码节点名"
+    },
+    {
+      "src": "profiles/merge-default.yaml",
+      "dst": "profiles/merge-default.yaml",
+      "action": "skip-by-default",
+      "optional": true,
+      "bind": "merge",
+      "reason": "空 Merge 模板（profile.store-selected），供自定义"
+    },
+    {
+      "src": "profiles/script-default.js",
+      "dst": "profiles/script-default.js",
+      "action": "skip-by-default",
+      "optional": true,
+      "bind": "script",
+      "reason": "空 Script 模板"
+    },
+    {
+      "src": "profiles/rules-template.yaml",
+      "dst": "profiles/rules-template.yaml",
+      "action": "skip-by-default",
+      "optional": true,
+      "bind": "rules",
+      "reason": "空 Rules 扩展模板（prepend/append/delete）"
+    },
+    {
+      "src": "profiles/proxies-template.yaml",
+      "dst": "profiles/proxies-template.yaml",
+      "action": "skip-by-default",
+      "optional": true,
+      "bind": "proxies",
+      "reason": "空 Proxies 扩展模板；严禁填入真实节点"
+    },
+    {
+      "src": "profiles/groups-template.yaml",
+      "dst": "profiles/groups-template.yaml",
+      "action": "skip-by-default",
+      "optional": true,
+      "bind": "groups",
+      "reason": "空 Groups 扩展模板；严禁填入真实节点列表或套餐信息"
+    }
+  ],
+
+  "profilesYamlBinding": {
+    "description": "Clash Verge 通过 profiles.yaml 索引所有扩展配置。option.merge / option.script / option.rules / option.proxies / option.groups 的值是 items 中对应条目的 uid（12 位随机字母数字串），不是文件名。",
+    "itemSchema": {
+      "uid": "复用已存在且 file 相同的 item 的 uid；否则生成一个不与现有 uid 重复的 12 位字母数字串",
+      "type": "merge | script | rules | proxies | groups，与 files 中的 bind 一致",
+      "name": null,
+      "file": "对应 dst 的文件名（不含目录）",
+      "updated": "当前 Unix 秒，必须用系统 date 命令获取，禁止心算"
+    },
+    "createItemsFor": "files 中 action=copy-overwrite 且 bind 非空的条目",
+    "updateCurrentOption": {
+      "merge": "<merge-loyalsoldier.yaml 对应 item 的 uid>",
+      "script": "<script-manual-select.js 对应 item 的 uid>",
+      "rules": null,
+      "proxies": null,
+      "groups": null
+    },
+    "preserve": [
+      "current",
+      "items[].uid",
+      "items[].url",
+      "items[].extra",
+      "items[].selected",
+      "items[].home",
+      "items[].name",
+      "items[].option.update_interval",
+      "items[].option.allow_auto_update",
+      "所有 type=remote 的条目本身"
+    ],
+    "neverWrite": ["订阅链接", "token", "节点名", "服务器地址", "本机公网 IP", "流量与套餐信息"],
+    "writeMode": "原子写入（临时文件 + rename），保留 YAML 其余字段与顺序"
+  },
+
+  "workflow": {
+    "preflight": [
+      "按当前 OS 取 dataDir 中对应项并展开 ~ / %APPDATA%；目录不存在则中止，提示先安装并启动一次 Clash Verge Rev",
+      "确认 <dataDir>/profiles.yaml 存在且 current 指向 type=remote 的订阅；否则中止并提示用户先自行导入订阅（本仓库不提供也不询问订阅链接）",
+      "把将被覆盖的文件复制到 <dataDir>/_backup_<YYYYMMDDHHmmss>/ 作为回滚点",
+      "按 placeholders 解析出 {{PROXY_GROUP}} 的实际值，仅在内存/本机使用"
+    ],
+    "apply": [
+      "依次处理 files 中 action=copy-overwrite 的条目：复制到 <dataDir>/<dst>，并按 transform 执行占位符替换",
+      "按 profilesYamlBinding 为新增文件创建 items，并更新 current 订阅条目的 option 字段",
+      "原子写回 profiles.yaml"
+    ],
+    "postflight": [
+      "按 verification 扫描本次写入的所有文件，命中泄漏即中止并回滚",
+      "校验 YAML / JS 语法，确认 {{PROXY_GROUP}} 已全部替换",
+      "提示用户在 Clash Verge 中重载配置或重启应用；rule-providers 会在首次运行时自动从公共 CDN 拉取规则集缓存到 <dataDir>/ruleset/",
+      "输出改动清单与备份目录路径"
+    ],
+    "rollback": "把 preflight 备份目录中的文件复制回原位，并恢复 profiles.yaml 备份"
+  },
+
+  "neverSync": {
+    "description": "以下文件既不从本仓库同步出去，也绝不允许反向提交进本仓库（.gitignore 已做防呆）",
+    "paths": [
+      "profiles.yaml",
+      "clash-verge.yaml",
+      "type=remote 的订阅正文（profiles/ 下 12 位随机名 .yaml）",
+      "ruleset/",
+      "logs/",
+      "service-logs/",
+      "_backup_*/",
+      ".original_dns/",
+      "*.mmdb",
+      "*.dat",
+      "cache.db",
+      "window_state.json",
+      "singleton-instance.*"
+    ]
+  },
+
+  "verification": {
+    "forbiddenPatterns": [
+      "https?://[^\\s\"']*(?:subscribe|/api/v1/client|token=|OwO=)",
+      "(?:uuid|password|cipher|alterId|skip-cert-verify)\\s*[:=]",
+      "^\\s*server\\s*:",
+      "(?<![0-9.])(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?![0-9.])"
+    ],
+    "ipAllowlist": [
+      "127.0.0.1",
+      "0.0.0.0",
+      "198.18.0.1/16",
+      "240.0.0.0/4",
+      "223.5.5.5",
+      "223.6.6.6",
+      "119.29.29.29",
+      "114.114.114.114",
+      "8.8.8.8",
+      "2400:3200::1",
+      "2001:4860:4860::8888"
+    ],
+    "allowlistNote": "命中 IP 模式时先按 ipAllowlist 排除回环、保留网段与公共 DNS；其余命中一律判定为泄漏并回滚",
+    "forbidUnresolvedPlaceholders": true,
+    "extraChecks": [
+      "确认无任何订阅服务商名、节点名（地区旗帜/线路/倍率字样）出现在仓库文件中",
+      "确认无任何流量用量、账户有效期等账户信息",
+      "确认规则集 URL 仅指向 cdn.jsdelivr.net 上的公开规则项目"
+    ]
+  }
+}

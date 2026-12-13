@@ -1,0 +1,32 @@
+# 防呆规则：以下文件含订阅链接、节点/服务器、IP、流量或本机信息，严禁入库
+# 即使从 Clash Verge 数据目录反向同步，也不要把它们复制进本仓库
+
+# 订阅索引与订阅内容
+profiles.yaml
+clash-verge.yaml
+/config.yaml
+/dns_config.yaml
+/verge.yaml
+
+# 远程订阅正文（随机 12 位文件名）
+profiles/[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9].yaml
+profiles/[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9].js
+profiles/*.bak
+
+# 运行时 / 缓存 / 日志 / 备份
+ruleset/
+logs/
+service-logs/
+_backup_*/
+.original_dns/
+cache.db
+singleton-instance.*
+window_state.json
+*.mmdb
+*.dat
+
+# 本地临时与私有补充
+.local/
+*.local.yaml
+*.local.json
+.DS_Store
