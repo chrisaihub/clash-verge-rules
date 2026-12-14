@@ -9,7 +9,7 @@
     "core": "verge-mihomo",
     "configFormat": "YAML"
   },
-  "repository": "https://github.com/hendersonobrien123-ai/clash-verge-rules",
+  "repository": "https://github.com/chrisaihub/clash-verge-rules",
   "dataDir": {
     "darwin": "~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev",
     "win32": "%APPDATA%/io.github.clash-verge-rev.clash-verge-rev",
