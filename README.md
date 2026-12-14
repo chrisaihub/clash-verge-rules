@@ -81,7 +81,7 @@ grep -Rn '{{PROXY_GROUP}}' ~/Library/Application\ Support/io.github.clash-verge-
 
 ## 规则说明
 
-采用 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 的**白名单模式**：命中直连/拒绝规则集走 `DIRECT`/`REJECT`，其余流量一律走代理。规则集通过 `rule-providers` 每日从 jsDelivr 公共 CDN 更新，不随仓库分发。额外加了 B 站域名强制直连，避免出口变动触发风控导致登录态失效。
+采用 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 的**白名单模式**：命中直连/拒绝规则集走 `DIRECT`/`REJECT`，其余流量一律走代理。规则集通过 `rule-providers` 每日从 jsDelivr 公共 CDN 更新，不随仓库分发。额外加了 B 站域名强制直连，避免出口变动触发风控导致登录态失效；并显式声明开发与代码托管工具（GitHub/GitLab/npm/pypi/docker/Stack Overflow/Rust/Go 等）走代理，确保 `git push`、`git clone`、`npm install`、`pip install`、`docker pull` 等常用指令不被规则集更新误伤或误走直连。
 
 `script-manual-select.js` 用于关掉订阅自带的自动测速切换：它遍历 `proxy-groups`，把 `url-test`/`fallback`/`load-balance` 组改成 `select` 并保留原节点列表，不含任何硬编码节点信息。
 

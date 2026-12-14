@@ -114,6 +114,30 @@ rules:
   - DOMAIN,yacd.haishan.me,DIRECT
   - RULE-SET,private,DIRECT
   - RULE-SET,reject,REJECT
+  # 开发与代码托管工具显式走代理：确保 git push/clone、npm/pip/docker 等不被规则集更新误伤或误走直连
+  - DOMAIN-SUFFIX,github.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,githubusercontent.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,githubapp.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,githubassets.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,github.io,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,github.dev,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,gitlab.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,bitbucket.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,npmjs.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,npmjs.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,pypi.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,pythonhosted.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,docker.io,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,docker.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,stackoverflow.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,stackexchange.com,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,crates.io,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,static.crates.io,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,rust-lang.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,golang.org,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,go.dev,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,gopkg.in,{{PROXY_GROUP}}
+  - DOMAIN-SUFFIX,proxy.golang.org,{{PROXY_GROUP}}
   - RULE-SET,icloud,DIRECT
   - RULE-SET,apple,DIRECT
   - "RULE-SET,google,{{PROXY_GROUP}}"
